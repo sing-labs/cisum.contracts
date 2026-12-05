@@ -26,7 +26,7 @@ public:
     ~poe_cisum() { _global.set(_gstate, get_self()); }
 
 
-    ACTION addrewardact(const name& reward_code,const asset& points,const string& memo);
+    ACTION addrewardact(const name& submitter,const name& reward_code,const asset& points,const string& memo);
 
     ACTION delrewardact(const name& reward_code);
 
