@@ -1,5 +1,8 @@
 #include "poe.cisum.hpp"
 
+#include <flon/consts.hpp>
+#include <flon.auth/flon.auth.hpp>
+
 namespace flon {
 
 using std::string;
@@ -30,8 +33,10 @@ void poe_cisum::_pay_points( const claim_s & claim, const asset& quant, const ui
  *─────────────────────────────────────────────────────────────*/
 
 // 添加/更新奖励配置
-void poe_cisum::addrewardact(const name& reward_code, const asset& points, const string& description) {
-    require_auth(get_self());
+void poe_cisum::addrewardact(const name& submitter, const name& reward_code, const asset& points, const string& description) {
+    require_auth(submitter);
+    flonauth::checkrole_action checkrole(CISUMAUTH_CONTRACT, {get_self(), "active"_n});
+    checkrole.send(get_self(), submitter, "rewardactManage");
     CHECKC(reward_code.value != 0, err::INVALID_FORMAT, "reward_code cannot be empty");
     CHECKC(points.symbol == CISUM_SYM, err::SYMBOL_MISMATCH, "points symbol mismatch");
     CHECKC(points.amount >= 0, err::INVALID_FORMAT, "points must be non-negative");
