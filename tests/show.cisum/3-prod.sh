@@ -9,6 +9,9 @@ mset $show_con show.cisum
 mcli set account permission $show_con active --add-code
 
 mpush ticket.cvnft  addwhitelist '["'"${show_con}"'"]'   -p ticket.cvnft
+
+
+
 admin=flonian
 mpush $show_con init '["'"$admin"'", "ticket.cvnft"]' -p $show_con
 
@@ -63,3 +66,4 @@ mpush show.cisum setshow '["ful4oe5culzv",1792664526196,"concert",false,false,"2
 mpush show.cisum setshow '["ful4oe5culzv",1792569140698,"concert",false,false,"2026-11-21T11:00:00.000","2026-11-21T11:00:00.000","IVAN - VANTASY Lucky Draw: Polaroid",""]' -p ful4oe5culzv
 mpush show.cisum setshow '["ful4oe5culzv",1792663955591,"concert",false,false,"2026-11-22T11:00:00.000","2026-11-22T11:00:00.000","IVAN - VANTASY Lucky Draw: Polaroid",""]' -p ful4oe5culzv
 
+mpush show.cisum setshow '["ful4oe5culzv",1792664526196,"concert",false,false,"2026-11-30T11:00:00.000","2026-11-30T11:00:00.000","IVAN - VANTASY Lucky Draw: Polaroid",""]' -p ful4oe5culzv

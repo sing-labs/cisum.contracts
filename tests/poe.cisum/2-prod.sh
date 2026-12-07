@@ -383,8 +383,6 @@ mpush $poe_con addrewardact '[
 
 
 
--- 生产还没有部署
-
 poe_con=poe.cisum
 # vlogvote - 30 CISUM
 mpush $poe_con addrewardact '[
@@ -416,7 +414,7 @@ mpush $poe_con addrewardact '[
 ]' -p $poe_con
 
 
--- 生产还没有部署关于minyin.vault
+
 
 poe_con=poe.cisum
 # myrepost - 5 CISUM
@@ -503,3 +501,15 @@ mpush $poe_con addrewardact '[
   "60.0000 CISUM",
   "Member detail"
 ]' -p $poe_con
+
+
+
+
+poe_con=poe.cisum
+# powercheckin - 2000 CISUM
+mpush $poe_con addrewardact '[
+  "powercheckin",
+  "2000.0000 CISUM",
+  "Power check-in"
+]' -p $poe_con
+

@@ -66,8 +66,10 @@ void poe_cisum::addrewardact(const name& submitter, const name& reward_code, con
 }
 
 // 删除奖励配置（若已发放禁止删除）
-void poe_cisum::delrewardact(const name& reward_code) {
-    require_auth(get_self());
+void poe_cisum::delrewardact(const name& submitter,const name& reward_code) {
+    require_auth(submitter);
+    flonauth::checkrole_action checkrole(CISUMAUTH_CONTRACT, {get_self(), "active"_n});
+    checkrole.send(get_self(), submitter, "rewardactManage");
     rewardact_t::acts_idx acts(get_self(), get_self().value);
     auto byname = acts.get_index<"byname"_n>();
     auto it = byname.find(reward_code.value);
@@ -76,13 +78,17 @@ void poe_cisum::delrewardact(const name& reward_code) {
 }
 
 // 添加 / 移除 operator
-void poe_cisum::addoperator(const name& account) {
-    require_auth(get_self());
+void poe_cisum::addoperator(const name& submitter,const name& account) {
+    require_auth(submitter);
+    flonauth::checkrole_action checkrole(CISUMAUTH_CONTRACT, {get_self(), "active"_n});
+    checkrole.send(get_self(), submitter, "operatorManage");
     CHECKC(account.value != 0 && is_account(account), err::ACCOUNT_INVALID, "invalid operator account");
     _gstate.operators.insert(account);
 }
-void poe_cisum::deloperator(const name& account) {
-    require_auth(get_self());
+void poe_cisum::deloperator(const name& submitter,const name& account) {
+    require_auth(submitter);
+    flonauth::checkrole_action checkrole(CISUMAUTH_CONTRACT, {get_self(), "active"_n});
+    checkrole.send(get_self(), submitter, "operatorManage");
     CHECKC(account.value != 0, err::ACCOUNT_INVALID, "operator account cannot be empty");
     auto it = _gstate.operators.find(account);
     if (it != _gstate.operators.end()) {
@@ -114,7 +120,7 @@ void poe_cisum::batchclaim(const name& claimer,
         // 检查奖励类型是否存在
         auto it = byact.find(claim.reward_code.value);
         CHECKC(it != byact.end(), err::RECORD_NO_FOUND, "rewardact not found by: " + claim.reward_code.to_string());
-        
+
         const auto quant = it->points;
         _pay_points( claim, quant, uid, now);
     }

@@ -28,11 +28,11 @@ public:
 
     ACTION addrewardact(const name& submitter,const name& reward_code,const asset& points,const string& memo);
 
-    ACTION delrewardact(const name& reward_code);
+    ACTION delrewardact(const name& submitter,const name& reward_code);
 
-    ACTION addoperator(const name& account);
+    ACTION addoperator(const name& submitter,const name& account);
 
-    ACTION deloperator(const name& account);
+    ACTION deloperator(const name& submitter,const name& account);
 
     ACTION batchclaim(const name& submitter,
                         const uint64_t& uid,
@@ -48,7 +48,7 @@ public:
 
     //   auto itr = uids_table.begin();
     //   uint32_t count = 0;
-      
+
     //   while (itr != uids_table.end() && count < 500) {
     //       itr = uids_table.erase(itr);
     //       count++;

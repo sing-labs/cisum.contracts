@@ -12,6 +12,13 @@ mcli set account permission $cisum_token active --add-code
 badgestore_contract=badgecvstore
 mpush $badgestore_contract addwhitelist '["cisum.token"]' -p $badgestore_contract
 
+
+
+
+
+
+
+
 issuer_owner=flonian
 user_admin=flonian
 
