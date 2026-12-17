@@ -56,7 +56,9 @@ void minyin_vault::ontransfer(const name& from, const name& to, const asset& qua
   if (op == "minyinvote") {
     return;
   }
-
+  if (op == "createsong") {
+    return;
+  }
 
   CHECKC(false, err::INVALID_FORMAT, string("unknown memo op: ") + string(op));
 }
