@@ -38,7 +38,8 @@ public:
 
   ACTION setpause(const bool& paused);
 
-  ACTION addoptype(const name& submitter, const name& op_type, const string& desc);
+  ACTION addoptype(const name& submitter, const name& op_type, const string& desc, const asset& amount);
+  ACTION editoptype(const name& submitter, const name& op_type, const string& desc, const asset& amount);
   ACTION deloptype(const name& submitter, const name& op_type);
 
   [[eosio::on_notify("cisum.token::transfer")]]

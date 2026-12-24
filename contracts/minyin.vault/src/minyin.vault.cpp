@@ -25,15 +25,35 @@ bool minyin_vault::optype_exists(const name& op_type) const {
   return bytype.find(op_type.value) != bytype.end();
 }
 
-void minyin_vault::addoptype(const name& submitter, const name& op_type, const string& desc) {
+static void validate_price(name op, const string& desc, const asset& amount) {
+  CHECKC(op.value && op != "minyinvote"_n && op != "createsong"_n, err::INVALID_FORMAT, "invalid or reserved type");
+  CHECKC(!desc.empty() && desc.size() <= 128, err::INVALID_FORMAT, "invalid description");
+  CHECKC(amount.is_valid() && amount.amount > 0 && amount.symbol == CISUM_SYM, err::INVALID_FORMAT, "invalid CISUM amount");
+}
+
+void minyin_vault::editoptype(const name& submitter, const name& op_type, const string& desc, const asset& amount) {
   require_optype_perm(submitter);
-  CHECKC(op_type.value != 0, err::INVALID_FORMAT, "operation type cannot be empty");
+  validate_price(op_type, desc, amount);
+  optypes_idx types(get_self(), get_self().value);
+  auto idx = types.get_index<"bytype"_n>();
+  const auto itr = idx.find(op_type.value);
+  CHECKC(itr != idx.end(), err::RECORD_NO_FOUND, "operation type not found");
+  idx.modify(itr, same_payer, [&](auto& row) {
+    row.desc = desc;
+    row.amount.emplace(amount);
+  });
+}
+
+void minyin_vault::addoptype(const name& submitter, const name& op_type, const string& desc, const asset& amount) {
+  require_optype_perm(submitter);
+  validate_price(op_type, desc, amount);
   CHECKC(!optype_exists(op_type), err::INVALID_FORMAT, "operation type already exists");
   optypes_idx types(get_self(), get_self().value);
   types.emplace(get_self(), [&](auto& row) {
     row.id = types.available_primary_key();
     row.op_type = op_type;
     row.desc = desc;
+    row.amount.emplace(amount);
     row.created_at = current_time_point();
   });
 }
@@ -95,7 +115,13 @@ void minyin_vault::ontransfer(const name& from, const name& to, const asset& qua
     return;
   }
 
-  if (optype_exists(name{op})) {
+  optypes_idx types(get_self(), get_self().value);
+  const auto idx = types.get_index<"bytype"_n>();
+  const name key{op};
+  const auto itr = idx.find(key.value);
+  if (itr != idx.end()) {
+    CHECKC(key.to_string() == op, err::INVALID_FORMAT, "invalid operation type");
+    CHECKC(!itr->amount.has_value() || itr->amount.value() == quantity, err::INVALID_FORMAT, "incorrect payment amount");
     return;
   }
   CHECKC(false, err::INVALID_FORMAT, string("unknown memo op: ") + string(op));

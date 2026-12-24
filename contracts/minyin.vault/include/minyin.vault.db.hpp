@@ -1,6 +1,7 @@
 #pragma once
 
 #include <eosio/asset.hpp>
+#include <eosio/binary_extension.hpp>
 #include <eosio/eosio.hpp>
 #include <eosio/singleton.hpp>
 #include <flon/consts.hpp>
@@ -42,11 +43,12 @@ struct [[eosio::table, eosio::contract("minyin.vault")]] optype_t {
   name op_type;
   string desc;
   time_point created_at;
+  binary_extension<asset> amount; // absent on legacy rows
 
   uint64_t primary_key() const { return id; }
   uint64_t by_type() const { return op_type.value; }
 
-  EOSLIB_SERIALIZE(optype_t, (id)(op_type)(desc)(created_at))
+  EOSLIB_SERIALIZE(optype_t, (id)(op_type)(desc)(created_at)(amount))
 };
 using optypes_idx = eosio::multi_index<"optypes"_n, optype_t,
   indexed_by<"bytype"_n, const_mem_fun<optype_t, uint64_t, &optype_t::by_type>>>;
