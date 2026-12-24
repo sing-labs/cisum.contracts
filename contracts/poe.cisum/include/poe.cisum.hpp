@@ -3,6 +3,7 @@
 #include <eosio/asset.hpp>
 #include <eosio/time.hpp>
 #include <string>
+#include <vector>
 
 #include "poe.cisum.db.hpp"
 
@@ -25,17 +26,20 @@ public:
     ~poe_cisum() { _global.set(_gstate, get_self()); }
 
 
-    ACTION addrewardact(const name& reward_code,const asset& points,const string& memo);
+    ACTION addrewardact(const name& submitter,const name& reward_code,const asset& points,const string& memo);
 
-    ACTION delrewardact(const name& reward_code);
+    ACTION delrewardact(const name& submitter,const name& reward_code);
 
-    ACTION addoperator(const name& account);
+    ACTION addoperator(const name& submitter,const name& account);
 
-    ACTION deloperator(const name& account);
+    ACTION deloperator(const name& submitter,const name& account);
 
     ACTION batchclaim(const name& submitter,
                         const uint64_t& uid,
                         const std::vector<claim_s>& claims ) ;
+
+    // 操作员签名调用，使用已有奖励池余额，不增发 CISUM。
+    ACTION batchairdrop(const name& oper, const std::vector<airdrop_s>& drops, const string& memo);
 
     // ACTION deluids(const name& submitter) {
     //   require_auth(submitter);
@@ -44,7 +48,7 @@ public:
 
     //   auto itr = uids_table.begin();
     //   uint32_t count = 0;
-      
+
     //   while (itr != uids_table.end() && count < 500) {
     //       itr = uids_table.erase(itr);
     //       count++;
@@ -67,6 +71,7 @@ public:
     using addrewardact_action     = eosio::action_wrapper<"addrewardact"_n,     &poe_cisum::addrewardact>;
     using delrewardact_action     = eosio::action_wrapper<"delrewardact"_n,     &poe_cisum::delrewardact>;
     using batchclaim_action       = eosio::action_wrapper<"batchclaim"_n,       &poe_cisum::batchclaim>;
+    using batchairdrop_action = eosio::action_wrapper<"batchairdrop"_n, &poe_cisum::batchairdrop>;
     using notifyreward_action      = eosio::action_wrapper<"notifyreward"_n,      &poe_cisum::notifyreward>;
 private:
     global_singleton _global;
