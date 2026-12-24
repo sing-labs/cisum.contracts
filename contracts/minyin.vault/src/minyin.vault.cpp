@@ -16,7 +16,7 @@ using std::string;
 void minyin_vault::require_optype_perm(const name& submitter) const {
   require_auth(submitter);
   flonauth::checkrole_action checkrole(CISUMAUTH_CONTRACT, {get_self(), "active"_n});
-  checkrole.send(get_self(), submitter, "optypeManage");
+  checkrole.send(get_self(), submitter, "paytypeManage");
 }
 
 bool minyin_vault::optype_exists(const name& op_type) const {
