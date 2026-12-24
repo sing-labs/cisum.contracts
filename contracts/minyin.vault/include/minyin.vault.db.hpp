@@ -37,4 +37,18 @@ struct [[eosio::table, eosio::contract("minyin.vault")]] global_t {
 };
 using global_singleton = eosio::singleton<"global"_n, global_t>;
 
+struct [[eosio::table, eosio::contract("minyin.vault")]] optype_t {
+  uint64_t id;
+  name op_type;
+  string desc;
+  time_point created_at;
+
+  uint64_t primary_key() const { return id; }
+  uint64_t by_type() const { return op_type.value; }
+
+  EOSLIB_SERIALIZE(optype_t, (id)(op_type)(desc)(created_at))
+};
+using optypes_idx = eosio::multi_index<"optypes"_n, optype_t,
+  indexed_by<"bytype"_n, const_mem_fun<optype_t, uint64_t, &optype_t::by_type>>>;
+
 } // namespace flon
